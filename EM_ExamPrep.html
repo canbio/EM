@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EM Exam Prep – ENGG DE6101/MG6103</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2336;
+    --border: #2a3050;
+    --accent: #3d7fff;
+    --accent2: #00d4aa;
+    --warn: #ffb347;
+    --danger: #ff5c5c;
+    --success: #4cde8f;
+    --text: #e8eaf0;
+    --muted: #7c8aaa;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d1a3a 0%, #1a2855 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .header-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .progress-ring-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .score-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent2);
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    height: calc(100vh - 62px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 230px;
+    min-width: 200px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .topic-list {
+    list-style: none;
+    padding: 8px 0;
+  }
+
+  .topic-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--text);
+    text-align: left;
+    padding: 9px 16px;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    line-height: 1.3;
+  }
+
+  .topic-btn:hover { background: var(--surface2); color: var(--accent); }
+  .topic-btn.active { background: var(--surface2); border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .topic-btn.done { border-left-color: var(--success); }
+
+  .topic-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    min-width: 22px;
+  }
+
+  .topic-check {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--success);
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 16px 4px;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── TOPIC HEADER ── */
+  .topic-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 28px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topic-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 4px;
+  }
+
+  .topic-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ── CONTENT AREA ── */
+  .content-area { padding: 24px 28px; }
+
+  /* ── QUESTION CARDS ── */
+  .q-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .q-header:hover { background: var(--surface2); }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+
+  .q-marks {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-weight: 600;
+  }
+
+  .q-exam-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--warn);
+    background: rgba(255,179,71,0.12);
+    border: 1px solid rgba(255,179,71,0.25);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  .q-type-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent2);
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  .q-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.55;
+    flex: 1;
+  }
+
+  .q-chevron {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 2px;
+    transition: transform 0.2s;
+    min-width: 16px;
+  }
+  .q-card.open .q-chevron { transform: rotate(90deg); }
+
+  .q-answer {
+    display: none;
+    border-top: 1px solid var(--border);
+    background: rgba(61,127,255,0.04);
+  }
+  .q-card.open .q-answer { display: block; }
+
+  .q-answer-inner { padding: 14px 16px; }
+
+  .answer-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--success);
+    margin-bottom: 8px;
+  }
+
+  .answer-text {
+    font-size: 13.5px;
+    color: #c8d4f0;
+    line-height: 1.65;
+  }
+
+  .answer-text ul { padding-left: 20px; margin: 6px 0; }
+  .answer-text li { margin-bottom: 3px; }
+  .answer-text strong { color: var(--accent2); font-weight: 600; }
+  .answer-text .formula {
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 13px;
+    color: var(--warn);
+    display: block;
+  }
+  .answer-text .tip {
+    background: rgba(255,179,71,0.1);
+    border-left: 3px solid var(--warn);
+    border-radius: 0 6px 6px 0;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 13px;
+    color: var(--warn);
+  }
+
+  .mark-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mark-btn {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    background: var(--surface2);
+    color: var(--muted);
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .mark-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mark-btn.got-it { background: rgba(76,222,143,0.15); border-color: var(--success); color: var(--success); }
+  .mark-btn.need-work { background: rgba(255,92,92,0.12); border-color: var(--danger); color: var(--danger); }
+
+  /* ── KEY CONCEPTS BOX ── */
+  .key-concepts {
+    background: linear-gradient(135deg, rgba(61,127,255,0.08) 0%, rgba(0,212,170,0.05) 100%);
+    border: 1px solid rgba(61,127,255,0.25);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 22px;
+  }
+
+  .key-concepts h3 {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+
+  .concept-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    color: var(--text);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    line-height: 1.4;
+  }
+  .concept-pill .dot { color: var(--accent2); font-size: 10px; margin-top: 3px; }
+
+  /* ── CALC TOOL ── */
+  .calc-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+
+  .calc-box h3 {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warn);
+    margin-bottom: 14px;
+  }
+
+  .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  @media(max-width:500px){ .calc-grid { grid-template-columns: 1fr; } }
+
+  .calc-field label { font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .calc-field input, .calc-field select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    outline: none;
+  }
+  .calc-field input:focus, .calc-field select:focus { border-color: var(--accent); }
+
+  .calc-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 20px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    margin-right: 8px;
+  }
+  .calc-btn:hover { opacity: 0.85; }
+
+  .calc-result {
+    margin-top: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent2);
+    display: none;
+    line-height: 1.7;
+  }
+  .calc-result.show { display: block; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── HOME PANEL ── */
+  .home-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    padding: 28px;
+  }
+
+  .home-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .home-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+  .home-card-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .home-card-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.35; }
+  .home-card-q { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .home-card-done { position: absolute; top: 10px; right: 12px; font-size: 14px; color: var(--success); display: none; }
+  .home-card.done .home-card-done { display: block; }
+
+  .home-hero {
+    padding: 32px 28px 16px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(61,127,255,0.06) 0%, transparent 100%);
+  }
+  .home-hero h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .home-hero p { font-size: 13.5px; color: var(--muted); max-width: 600px; }
+
+  /* overall progress bar */
+  .progress-bar-wrap {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    margin: 28px 28px 0;
+  }
+  .pb-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .pb-label span { font-family: 'IBM Plex Mono', monospace; color: var(--accent2); font-weight: 600; }
+  .pb-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .pb-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 3px; width: 0%; transition: width 0.4s; }
+
+  .section-gap { margin-bottom: 28px; }
+
+  /* MCQ style */
+  .mcq-options { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .mcq-opt {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+  .mcq-opt:hover { border-color: var(--accent); color: var(--accent); }
+  .mcq-opt.correct { background: rgba(76,222,143,0.15); border-color: var(--success); color: var(--success); }
+  .mcq-opt.wrong { background: rgba(255,92,92,0.12); border-color: var(--danger); color: var(--danger); }
+  .mcq-opt.reveal { background: rgba(76,222,143,0.08); border-color: var(--success); color: var(--success); }
+  .mcq-opt[disabled] { cursor: default; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-title">⚡ EM Exam Prep — ENGG DE6101 / MG6103</div>
+    <div class="header-sub">Unitec Auckland · 18 Topics · Based on 2024–2025 Past Exams</div>
+  </div>
+  <div class="progress-ring-wrap">
+    <span>Score</span>
+    <div class="score-badge" id="globalScore">0 / 0</div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-label">Topics</div>
+    <ul class="topic-list" id="topicList">
+      <li><button class="topic-btn active" onclick="showPanel('home')"><span class="topic-num">—</span>🏠 Overview</button></li>
+    </ul>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="mainContent">
+
+    <!-- HOME PANEL -->
+    <div class="panel active" id="panel-home">
+      <div class="home-hero">
+        <h1>Engineering Management Exam Prep</h1>
+        <p>18 topics from the full course, structured as past-exam style questions with mark-scheme answers. Work through each topic in order, self-rate every question, and track your readiness.</p>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="pb-label">Overall progress <span id="progText">0%</span></div>
+        <div class="pb-track"><div class="pb-fill" id="progFill"></div></div>
+      </div>
+      <div class="home-grid" id="homeGrid"></div>
+    </div>
+
+    <!-- TOPIC PANELS INJECTED BY JS -->
+
+  </main>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const TOPICS = [
+  {
+    id:'intro', num:'EM1', title:'Introduction to Engineering Management',
+    concepts:['EM = engineering + management','Planning, Organising, Leading, Controlling','NOT doing the production work','Applied to most engineering activities','Graduate attribute #11 – Project Management'],
+    questions:[
+      {type:'define',marks:2,exam:'S2-2025 style',q:'Define Engineering Management.',a:'Engineering management is a specialised field combining the <strong>technical expertise of engineering</strong> with the <strong>organisational and administrative skills of management</strong>. It involves making project works happen through planning, organising, leading, controlling, and administrating — NOT doing the actual production work itself.'},
+      {type:'list',marks:4,exam:'S1-2024 style',q:'List four reasons why engineering management is important for NZDE/BET graduates.',a:'<ul><li>Engineering projects are <strong>complicated</strong> – many activities and people</li><li>Projects are <strong>expensive</strong> – inefficiencies cost money</li><li>Projects are <strong>important</strong> – provide infrastructure for the community</li><li>Projects are <strong>dangerous</strong> – risk of injury to workers and community</li></ul><div class="tip">1 mark each. Any four of: complicated, expensive, important, dangerous, relevant to your own work, will manage projects.</div>'},
+      {type:'list',marks:4,exam:'Core concept',q:'Name the four steps of the management process (Plan-Do-Check-Act) and explain each briefly.',a:'<ul><li><strong>Plan:</strong> What do we need to do? How will we do it?</li><li><strong>Do:</strong> Provide and coordinate resources – implement what was planned</li><li><strong>Check:</strong> Did we do what we needed to? If not, what went wrong?</li><li><strong>Act:</strong> How can we fix defects? How can we do better next time?</li></ul>'},
+    ]
+  },
+  {
+    id:'projects', num:'EM2', title:'Engineering Projects',
+    concepts:['Project = temporary + unique + product/service','Project life cycle: Inception→Feasibility→Design→Tendering→Construction→Commissioning','Client / Consultant / Contractor','Subcontractors provide specialist skills','Deliverables are outputs provided to the Client'],
+    questions:[
+      {type:'define',marks:2,exam:'S2-2025 core',q:'Define a "project" according to the PMBOK definition. Name two features that distinguish a project from an ongoing operation.',a:'A project is <strong>"a temporary endeavour undertaken to create a unique product or service"</strong> (PMBOK). Key features:<ul><li><strong>Temporary</strong> – definite beginning and end</li><li><strong>Unique</strong> – not done before in exactly the same way</li></ul>'},
+      {type:'list',marks:4,exam:'S2-2025 Q1a',q:'You are the Contractor\'s Representative constructing a pump station. Describe four responsibilities you have during the contract period.',a:'<ul><li>Construct the works as set out in the contract document (to agreed quality)</li><li>Complete the work within the agreed time period</li><li>Comply with all laws, codes and standards</li><li>Manage the onsite construction work</li><li>Manage health and safety onsite</li></ul><div class="tip">1 mark each – any four from the above list.</div>'},
+      {type:'list',marks:4,exam:'S2-2025 Q1b',q:'Identify and describe the roles of two other parties (besides the Client and Consultant) who would help you do the construction work.',a:'<ul><li><strong>Supplier</strong> – provides materials required for the works (e.g. concrete, pipe, aggregate). Must supply on time.</li><li><strong>Subcontractor</strong> – provides specialist skills or additional resources to do specific work packages (e.g. electrical, traffic management, road sealing). Usually has a separate contract with the Contractor.</li></ul><div class="tip">1 mark for identifying party + 1 mark for describing role.</div>'},
+      {type:'mcq',marks:4,exam:'S2-2025 Q1c',q:'Match the correct party to each activity during construction:<br><br>a) Certifying Progress Payments<br>b) Writing the tender report<br>c) Paying Progress Payments<br>d) Determining the Tender Price<br>e) Providing the site huts<br>f) Providing Instructions to the Contractor<br>g) Issuing Resource Consents<br>h) Taking over the completed works',a:'<ul><li>a) <strong>Independent Certifier</strong></li><li>b) <strong>Consultant</strong></li><li>c) <strong>Client</strong></li><li>d) <strong>Contractor</strong></li><li>e) <strong>Contractor</strong></li><li>f) <strong>Contract Administrator</strong></li><li>g) <strong>Local Council / Consenting Authority</strong></li><li>h) <strong>Client</strong></li></ul><div class="tip">½ mark each. Classic exam question — memorise this list!</div>'},
+      {type:'list',marks:4,exam:'S2-2025 Q1e',q:'You have completed the construction work. Describe four management actions needed to complete the contract.',a:'<ul><li>Commission the works (test and hand over)</li><li>Apply for / obtain <strong>Practical Completion Certificate</strong></li><li>Provide <strong>As-Built drawings</strong></li><li>Provide <strong>Operations and Maintenance Manual</strong></li><li>Provide a <strong>Producer Statement</strong></li></ul><div class="tip">1 mark each – any four. These are the post-construction closeout steps.</div>'},
+    ]
+  },
+  {
+    id:'procurement', num:'EM3', title:'Procurement',
+    concepts:['Procurement = acquiring goods and services','Design-Bid-Build (DBB)','Design and Build (D&B)','Project Management procurement','Alliancing / PPP','Risk allocation differs per method'],
+    questions:[
+      {type:'define',marks:2,exam:'Core',q:'Define "procurement" in the context of an engineering project.',a:'Procurement means <strong>acquiring the goods and services</strong> required to complete the project objectives. Procurement planning means deciding <em>how</em> the project deliverables will be acquired.'},
+      {type:'explain',marks:6,exam:'Classic comparison',q:'Compare Design-Bid-Build (DBB), Design and Build (D&B), and Project Management procurement methods across: Time, Cost, Quality, and Risk Allocation.',a:'<strong>Design-Bid-Build:</strong><br><ul><li>Time: <strong>Longest</strong> – design must be complete before construction starts</li><li>Cost: Medium – approximate cost known after tender but final cost may vary</li><li>Quality: Medium – client has good input through design to tendering</li><li>Risk: <strong>Shared</strong> between client and contractor</li></ul><strong>Design and Build:</strong><br><ul><li>Time: <strong>Shorter</strong> – design and construction can proceed in parallel</li><li>Cost: Sooner – final cost known at tender; can be less costly as design matches construction</li><li>Quality: <strong>Low</strong> – difficult and expensive to change design after tender</li><li>Risk: Mainly with <strong>Contractor</strong></li></ul><strong>Project Management:</strong><br><ul><li>Time: Varies – can be shorter if PM optimises work, longer with multiple parties</li><li>Cost: Later – final cost may not be known until end of project</li><li>Quality: <strong>High</strong> – client has control over design and construction throughout</li><li>Risk: Mainly with <strong>Client</strong></li></ul>'},
+      {type:'apply',marks:3,exam:'S1-2024 style',q:'Match the procurement method: (a) Ali G wants to design his own house exactly as he wants, then pick who builds it. (b) Unitec wanted control over architects/engineers and used multiple contractors. (c) A farmer needs a garage built cheaply and quickly – flexible on design details.',a:'<ul><li>a) <strong>Design-Bid-Build</strong> – client controls design then selects contractor via tender</li><li>b) <strong>Project Management</strong> – separate contracts for design and multiple contractors</li><li>c) <strong>Design and Build</strong> – contractor does design and construction together for speed and cost</li></ul><div class="tip">1 mark each. Only one answer per option – no repeats!</div>'},
+    ]
+  },
+  {
+    id:'pm', num:'EM4', title:'Project Management',
+    concepts:['Initiating → Planning → Executing → Controlling → Closing','PMBOK knowledge areas','Project objectives: Quality, Time, Cost, Safety, Environment','Constraints interact: improving one can worsen another','Risk = effect of uncertainty on objectives'],
+    questions:[
+      {type:'define',marks:2,exam:'Core',q:'Define "project management" (use the PMBOK definition).',a:'<strong>"The application of knowledge, skills, tools and techniques to project activities to meet project requirements."</strong> (PMBOK). In practice: planning, organising, securing, managing, leading and controlling resources to achieve specific goals.'},
+      {type:'list',marks:6,exam:'S2-2025 style',q:'Name the five project objectives and explain why they cannot all be maximised at the same time.',a:'<ul><li><strong>Quality</strong> – deliverables fit for purpose</li><li><strong>Time</strong> – project delivered quickly</li><li><strong>Cost</strong> – delivered at minimum cost</li><li><strong>Safety</strong> – workers and public safe</li><li><strong>Environment</strong> – no damage to environment</li></ul>They cannot all be maximised simultaneously because concentrating on one (e.g. cost) adversely affects others (e.g. quality or safety). Most projects target a <strong>balance</strong> of objectives.<div class="tip">Also accept: Nuisance, Reputation as additional objectives.</div>'},
+      {type:'apply',marks:4,exam:'S1-2024 style',q:'Identify two events that could prevent you completing a project on time and suggest one action for each to address the risk.',a:'Example answers:<ul><li><strong>Event 1: Bad weather</strong> → Action: Include wet weather days in programme/contingency time</li><li><strong>Event 2: Material delivery delays</strong> → Action: Order materials early, identify alternative suppliers</li><li><strong>Event 3: Subcontractor failure</strong> → Action: Have backup subcontractors identified</li><li><strong>Event 4: Design changes/variations</strong> → Action: Claim extension of time, update programme</li></ul><div class="tip">1 mark for event + 1 mark for realistic mitigation action.</div>'},
+    ]
+  },
+  {
+    id:'scope', num:'EM5', title:'Scope Management',
+    concepts:['Scope = the work that needs to be done. No more, no less.','WBS = Work Breakdown Structure','Work packages: one process, one deliverable, 4–40 hrs duration','Scope creep = uncontrolled change = budget blowout + time overrun','Scope change must be agreed and documented'],
+    questions:[
+      {type:'define',marks:2,exam:'Core',q:'What is a Work Breakdown Structure (WBS) and why is it used?',a:'A WBS is a <strong>logical breakdown (decomposition) and hierarchical representation</strong> of all work required by the project. It is used to:<ul><li>Provide more accurate work definition (time, cost, resources)</li><li>Create work packages small enough to be managed by one team</li><li>Establish clear responsibilities and better control</li><li>Enable better monitoring of progress</li><li>Allow easier identification of risks</li></ul>'},
+      {type:'define',marks:2,exam:'Core',q:'What is "scope creep" and why is it a threat to a project?',a:'Scope creep is <strong>uncontrolled changes to project scope</strong>. It is a threat because:<ul><li>Changes are not budgeted → <strong>budget blowouts</strong></li><li>Schedule does not allow for extra time → <strong>time overruns</strong></li></ul>It must be avoided through proper scope change control.'},
+      {type:'list',marks:4,exam:'Core',q:'Describe what makes a good "work package" at the bottom of a WBS.',a:'<ul><li>Carried out by <strong>one team</strong></li><li>Duration fits into standard reporting period: <strong>4–40 hours</strong> (or 8–80 for larger projects)</li><li>Has a <strong>definable deliverable</strong> (e.g. completed footpath, installed pipeline between Ch.100–200)</li><li>Represents <strong>one process with one output</strong></li></ul>'},
+    ]
+  },
+  {
+    id:'time', num:'EM6', title:'Time Management',
+    concepts:['Network diagram = WBS work packages linked by dependencies','Critical Path = longest path through network','Critical activities: any delay = project delay','Float = slack time available on non-critical activities','Gantt/bar chart for communicating programme'],
+    questions:[
+      {type:'define',marks:3,exam:'Core',q:'Explain what a Critical Path is and the difference between a critical activity and a non-critical activity.',a:'The <strong>Critical Path</strong> is the series of activities that takes the <strong>longest total time</strong> from project start to finish.<br><br><strong>Critical activities:</strong> Activities on the critical path. Any delay to a critical activity will delay the whole project completion.<br><br><strong>Non-critical activities:</strong> Activities NOT on the critical path. They have <strong>float</strong> – the amount of time the activity can be delayed before it itself becomes critical and delays the project.'},
+      {type:'apply',marks:4,exam:'S2-2025 Q2a style',q:'Two options to produce 20 drawings: Option A – Junior Engineer at $50/hr, 2 drawings/day. Option B – Engineer at $70/hr, 2.5 drawings/day. Main objective is lowest cost; time is secondary. 8-hour days. Which option and why? Show calculations.',a:'<span class="formula">Option A (Junior Engineer):\nDuration = 20 ÷ 2 = 10 days\nCost = 10 × 8 × $50 = $4,000\n\nOption B (Engineer):\nDuration = 20 ÷ 2.5 = 8 days\nCost = 8 × 8 × $70 = $4,480</span><strong>Choose Option A (Junior Engineer)</strong> — it costs $480 less. Since lowest cost is the primary objective, Option A is better despite taking 2 extra days.<div class="tip">2 marks for calculations + 2 marks for correct conclusion with reasoning. Always reference the stated objective!</div>'},
+      {type:'list',marks:4,exam:'S2-2025 Q2b',q:'When producing a programme (Gantt chart), what key elements must be shown?',a:'<ul><li><strong>Milestones</strong> – zero-duration events marking key decisions/deliverables</li><li><strong>Links / dependencies</strong> – predecessor relationships between activities</li><li><strong>Bars</strong> – duration of each activity shown on a timeline</li><li><strong>Correct leads</strong> – activities starting at the right offset from their predecessors</li><li><strong>Parallel working</strong> – activities that can run concurrently shown simultaneously</li></ul><div class="tip">Format (milestones, links, bars) = 4 marks; Correctness (leads, parallel working) = 4 marks in Q2b exam.</div>'},
+      {type:'apply',marks:4,exam:'S2-2025 Q2b calc',q:'Calculate the daily costs for an Engineer ($70/hr) and Junior Engineer ($50/hr) working 8 hours/day. Then calculate the cost for: Preliminary Design (10 days, Engineer) and Drawings (10 days, Junior Engineer).',a:'<span class="formula">Engineer/day = $70 × 8 = $560/day\nJunior Engineer/day = $50 × 8 = $400/day\n\nPreliminary Design (10 days, Engineer):\n= 10 × $560 = $5,600\n\nDrawings (10 days, Junior Engineer):\n= 10 × $400 = $4,000</span><div class="tip">These daily rate calculations appear every year. Memorise the formula: Hours/day × Rate/hr = Daily Rate.</div>'},
+    ]
+  },
+  {
+    id:'cost', num:'EM7', title:'Cost Management',
+    concepts:['Direct Costs = Labour + Plant + Materials + Subcontractors','Margin = Onsite Overheads + Offsite Overheads + Profit','Unit Rate = direct cost + margin per unit','Performance Rate = units of work per hour','PPI = Pipeline Price Index (for escalation)','Measure & Value contract: paid on actual quantities'],
+    questions:[
+      {type:'list',marks:4,exam:'S2-2025 Q3c',q:'Classify these costs into the correct category (Labour, Plant-Operating, Plant-Ownership, Materials, Onsite Overheads, Offsite Overheads, Contingency):<br><br>i. Oil to run an excavator<br>ii. Timesheet processing<br>iii. Site lunchroom hire<br>iv. Supply of roading aggregate<br>v. Time lost to wet weather<br>vi. Sick leave for labourers<br>vii. Insurance for the excavator<br>viii. Traffic control',a:'<ul><li>i. Oil → <strong>Plant – Operating Costs</strong></li><li>ii. Timesheet processing → <strong>Offsite Overheads</strong></li><li>iii. Site lunchroom hire → <strong>Onsite Overheads</strong></li><li>iv. Roading aggregate → <strong>Materials</strong></li><li>v. Wet weather time → <strong>Contingency</strong></li><li>vi. Sick leave → <strong>Labour</strong></li><li>vii. Excavator insurance → <strong>Plant – Ownership Costs</strong></li><li>viii. Traffic control → <strong>Onsite Overheads</strong></li></ul><div class="tip">½ mark each = 4 marks. This exact question has appeared in multiple exams!</div>'},
+      {type:'apply',marks:4,exam:'S2-2025 Q3b',q:'Using the PPI (Pipeline Price Index) method: Project 3 is most comparable (UPVC pipe, sand, 620m at PPI 1470 costing $355,000). You need to install 1,200m of similar pipe in May 2026 (PPI 1575). Calculate the cost.',a:'<span class="formula">Step 1 – Unit rate from Project 3:\nRate = $355,000 ÷ 620m = $572.58/m\n\nStep 2 – Scale to 1,200m (same PPI as Project 3):\nBase cost = 1,200 × $572.58 = $687,096.77\n\nStep 3 – Escalate to May 2026 using PPI:\nFinal cost = $687,096.77 × (1575 ÷ 1470)\n           = $736,175.12</span><div class="tip">1 mark per step. Key: first convert to $/m, then scale length, then apply PPI ratio (new PPI ÷ old PPI).</div>'},
+      {type:'define',marks:3,exam:'Core',q:'Explain the difference between: Unit Cost, Unit Rate, and Performance Rate.',a:'<ul><li><strong>Unit Cost:</strong> The <em>direct cost</em> of producing one unit of an item (labour + plant + materials only)</li><li><strong>Unit Rate:</strong> The <em>amount charged/paid</em> for one unit of a schedule item (includes overheads and profit)</li><li><strong>Performance Rate:</strong> The <em>number of units</em> of work that can be carried out per unit of time (e.g. 520 m³/hour for a bulldozer, or 0.45 m³/hour for hand excavation)</li></ul>'},
+      {type:'apply',marks:4,exam:'S2-2025 Q4e',q:'At end of contract: Tender Price = $2,450,000, Variation Orders = $320,000. Retention rates: 10% of first $200k + 5% of next $800k + 2% of any excess over $1M. Defects Liability retention = 40% of total. How much is returned at the Defects Liability Certificate?',a:'<span class="formula">Total works = $2,450,000 + $320,000 = $2,770,000\n\nTotal retention:\n  10% × $200,000          = $20,000\n  5% × $800,000            = $40,000\n  2% × ($2,770,000–$1,000,000) = 2% × $1,770,000 = $35,400\n  TOTAL retention          = $95,400\n\nReleased at DL Certificate = 40% × $95,400 = $38,160</span><div class="tip">1 mark per underlined step. The Defects Liability Certificate releases only 40% — the remaining 60% was already released at Practical Completion.</div>'},
+    ]
+  },
+  {
+    id:'ethics', num:'EM8', title:'Ethics',
+    concepts:['Engineering NZ Code of Ethical Conduct – 8 principles','Act competently','Behave appropriately','Maintain confidentiality','Show independence','Avoid conflicts of interest','Promote sustainability','Be honest and truthful','Treat people with respect'],
+    questions:[
+      {type:'list',marks:4,exam:'Core',q:'List four of the eight Engineering NZ Code of Ethical Conduct principles.',a:'<ul><li>Act <strong>competently</strong></li><li><strong>Behave appropriately</strong> (no bribes, no gifts)</li><li>Maintain <strong>confidentiality</strong></li><li>Show <strong>independence</strong></li><li>Avoid <strong>conflicts of interest</strong></li><li>Promote <strong>sustainability</strong></li><li>Be <strong>honest and truthful</strong></li><li>Treat people with <strong>respect</strong></li></ul><div class="tip">Any four = 4 marks. Memorise ALL eight!</div>'},
+      {type:'apply',marks:6,exam:'S2-2025 Q5d',q:'Identify the relevant ethical principle and your action for each situation:<br><br>(i) Quarry operator asks you not to release their confidential financial report to the public — but a Councillor demands the whole analysis.<br><br>(ii) You need to comment on how quarry runoff affects waterways but only studied this briefly. You consider using AI to write the section.<br><br>(iii) The quarry owner says he will hire your firm if the zoning change is approved.',a:'<ul><li><strong>(i)</strong> Principle: <em>Maintain Confidentiality</em>. Action: Do not provide the confidential documents to the Councillor — the operator\'s request for confidentiality is reasonable (commercially sensitive).</li><li><strong>(ii)</strong> Principle: <em>Act Competently</em>. Action: Hire a qualified biologist/hydrologist to investigate. Do NOT rely on AI output you cannot verify — acting outside your competence is unethical.</li><li><strong>(iii)</strong> Principle: <em>Behave Appropriately</em> (or: Avoid Conflicts of Interest). This is effectively a <strong>bribe</strong>. Action: Decline the offer and ensure your report remains independent.</li></ul><div class="tip">1 mark for correct principle + 1 mark for correct action = 2 marks × 3 = 6 marks.</div>'},
+    ]
+  },
+  {
+    id:'sustainability', num:'EM9', title:'Sustainability',
+    concepts:['Sustainable management = meet present needs without compromising future generations','Triple Bottom Line = Economic + Social + Environmental','Quadruple Bottom Line adds Cultural','RMA purpose: sustainable management of natural and physical resources','Circular economy: design out waste, keep materials in use, regenerate natural systems'],
+    questions:[
+      {type:'define',marks:2,exam:'Core',q:'Define "sustainable management" as used in New Zealand\'s Resource Management Act.',a:'<strong>"Management of resources to meet the needs of the present without compromising the ability of future generations to meet their own reasonably foreseeable needs."</strong> The RMA\'s purpose is to promote the sustainable management of natural and physical resources.'},
+      {type:'apply',marks:6,exam:'S2-2025 Q5b',q:'Carry out a Triple Bottom Line analysis of a quarry extension into native bush near Auckland. Provide two factors for each bottom line.',a:'<strong>Economic:</strong><ul><li>+Preserves/creates jobs in the local area (20 existing + more new jobs)</li><li>+Lowers construction aggregate costs in Auckland (closer supply = cheaper transport)</li><li>–Potential reduction in property values near quarry due to noise/dust/trucks</li></ul><strong>Social:</strong><ul><li>–Loss of native bush recreational area for community</li><li>+Prevents unemployment (quarry closure averted)</li><li>–Increased heavy truck traffic through community</li></ul><strong>Environmental:</strong><ul><li>–Destruction of high-value native ecosystems (rare lizards, snails)</li><li>–Increased sediment and runoff pollution to streams and swimming beach</li><li>–Noise, dust, vibration impacts</li></ul><div class="tip">1 mark per factor × 6 = 6 marks. Need at least 2 per category. Can be positive or negative impacts.</div>'},
+      {type:'define',marks:2,exam:'Core',q:'What is the "circular economy" and what are its three approaches?',a:'The circular economy moves away from the linear "make-use-dispose" model. Its three approaches are:<ul><li>Design out <strong>waste and pollution</strong></li><li>Keep <strong>products and materials in use</strong></li><li>Regenerate <strong>natural systems</strong></li></ul>'},
+    ]
+  },
+  {
+    id:'iwi', num:'EM10', title:'Consultation and Iwi Liaison',
+    concepts:['Mana whenua = Māori people with traditional authority over an area','Kaitiakitanga = guardianship/stewardship of natural resources','RMA requires iwi consultation','IAP2 Spectrum of public participation','Treaty principles: Partnership, Protection, Participation','Tangata whenua = people of the land'],
+    questions:[
+      {type:'define',marks:2,exam:'S2-2025 Q5c',q:'What do the terms "mana whenua" and "kaitiakitanga" mean?',a:'<ul><li><strong>Mana whenua:</strong> The Māori people who have <em>traditional authority</em> (mana) over a specific area of land. They are the tangata whenua (people of the land) for that rohe (territory).</li><li><strong>Kaitiakitanga:</strong> The responsibility of <em>guardianship and stewardship</em> of natural resources. It is an obligation to protect and care for the environment for present and future generations.</li></ul><div class="tip">1 mark each. Very high-frequency exam question — memorise both definitions word for word.</div>'},
+      {type:'apply',marks:2,exam:'S2-2025 Q5c(ii)',q:'How does kaitiakitanga apply to a proposed quarry in native bush that may affect streams and a beach?',a:'Kaitiakitanga applies because the quarry would <strong>destroy natural resources</strong> (native bush, ecosystems) and <strong>threaten to pollute food sources</strong> (streams and fishing areas at the swimming beach) that the iwi have a duty to protect for future generations. As mana whenua, the iwi have both the right and obligation to be consulted and to advocate against activities that compromise these resources.'},
+      {type:'list',marks:4,exam:'Core',q:'Describe the IAP2 Spectrum of Public Participation. Name at least four levels.',a:'The IAP2 Spectrum describes increasing levels of public involvement:<ul><li><strong>Inform</strong> – Provide balanced information to help understand</li><li><strong>Consult</strong> – Obtain feedback on analysis, alternatives, decisions</li><li><strong>Involve</strong> – Work directly with the public to ensure concerns are understood</li><li><strong>Collaborate</strong> – Partner with public in developing alternatives and solutions</li><li><strong>Empower</strong> – Place final decision-making in the hands of the public</li></ul>'},
+    ]
+  },
+  {
+    id:'consenting', num:'EM11', title:'Consenting',
+    concepts:['RMA 1991 – Resource Management Act','Resource consents: land use, subdivision, water, discharge, coastal','District Plan / Regional Plan set rules','Zoning controls what activities are permitted','Permitted / Controlled / Discretionary / Non-complying / Prohibited','National Environmental Standards (NES)'],
+    questions:[
+      {type:'define',marks:4,exam:'S2-2025 Q5a',q:'What is zoning and how is it used to manage natural and human resources?',a:'<ul><li><strong>Zoning</strong> is the process of dividing land into designated areas (zones)</li><li>Each zone is defined by its general <strong>land use</strong> (e.g. residential, industrial, open space-conservation)</li><li>Each zone has <strong>rules</strong> that specify which activities are permitted, which require resource consents, and which are prohibited</li><li>The Council can <strong>control activities</strong> by using zone rules and by issuing or not issuing consents</li></ul><div class="tip">1 mark each = 4 marks. Key message: zoning controls WHAT you can do on land.</div>'},
+      {type:'explain',marks:4,exam:'Core',q:'Name four types of resource consent under the RMA and what each covers.',a:'<ul><li><strong>Land use consent</strong> – permission to use land in a way that is not permitted by the district plan</li><li><strong>Subdivision consent</strong> – permission to divide land into smaller lots</li><li><strong>Water permit</strong> – permission to take, use, dam or divert water</li><li><strong>Discharge permit</strong> – permission to discharge contaminants into air, water or land</li><li><strong>Coastal permit</strong> – permission to use the coastal marine area</li></ul>'},
+    ]
+  },
+  {
+    id:'tendering', num:'EM12', title:'Tendering',
+    concepts:['Tendering = process to select a suitable contractor and price','Open / Selective / Negotiated tendering methods','Weighted Attribute Method (WAM)','Price-only method','Conditions of Tendering set the rules','Tender Sum = total offered price'],
+    questions:[
+      {type:'define',marks:2,exam:'Core',q:'What is tendering and why is it used?',a:'Tendering is the <strong>process of identifying and establishing a contract with a suitable contractor</strong>. It allows the Client to compare competing offers on price, experience, resources and methodology, ensuring value for money and contractor suitability.'},
+      {type:'explain',marks:4,exam:'S2-2025 Q3a',q:'The tender submissions will be assessed using the Weighted Attribute Method. Describe this process.',a:'<ul><li>Each tender <strong>attribute</strong> (e.g. price, experience, methodology, resources) is given a <strong>weighting</strong></li><li>Each contractor\'s submission is given a <strong>score</strong> for each attribute</li><li>Attribute scores are <strong>multiplied by the weighting</strong> to give a grade for each attribute</li><li>Price is <strong>converted to a grade</strong> using a set formula (best price = highest grade)</li><li>All attribute grades are <strong>added together</strong> to get a Total Grade</li><li>The contractor with the <strong>highest Total Grade wins</strong></li></ul><div class="tip">1 mark per step. The WAM allows non-price factors to be considered. Often confused with price-only — key difference is weighting of attributes.</div>'},
+      {type:'apply',marks:4,exam:'S2-2025 Q3e',q:'You need to hire a road sealing company for ~$10,000 of work. Describe three procurement methods and state which you would use and why.',a:'<ul><li><strong>Negotiation with one company</strong> – Direct approach, fast but no price competition</li><li><strong>Quotes from multiple companies</strong> – Get 2–3 written quotes, allows price comparison with minimal effort</li><li><strong>Formal Tendering</strong> – Public advertisement and full tender process, highest transparency but most time-consuming</li></ul><strong>Best choice: Quotes</strong> — at $10,000, formal tendering takes too long and costs more to administer than the saving would justify. Quotes provide price competition without excessive process.<div class="tip">1 mark each method + 1 mark for correct selection with reason.</div>'},
+    ]
+  },
+  {
+    id:'contracts', num:'EM13', title:'Engineering Contracts',
+    concepts:['Contract = offer + acceptance + consideration + intention + certainty','Tender Document contains: Conditions of Tendering, General Conditions, Special Conditions, Schedule, Drawings, Spec, Appendices','Contract Document = all tender docs + communications + submission + acceptance letter + signed agreement','NZS 3910:2003 standard conditions','Lump Sum vs Measure and Value contracts'],
+    questions:[
+      {type:'list',marks:4,exam:'S2-2025 Q4a',q:'State which section of the Tender Document you would find each item:<br>i. Grading for road aggregate<br>ii. Process to claim variations<br>iii. Thickness of road subbase layer<br>iv. Value of bonds to be put in place<br>v. Permitted hours of work<br>vi. Consent conditions<br>vii. Volume of soil to be removed<br>viii. Time for completion',a:'<ul><li>i. Grading for aggregate → <strong>Technical Specifications</strong></li><li>ii. Variation claim process → <strong>General Conditions of Contract</strong></li><li>iii. Subbase thickness → <strong>Drawings</strong></li><li>iv. Bond value → <strong>Special Conditions of Contract</strong></li><li>v. Permitted work hours → <strong>Specification (P&G / Preliminary and General)</strong></li><li>vi. Consent conditions → <strong>Appendices</strong></li><li>vii. Volume of soil → <strong>Schedule of Quantities</strong></li><li>viii. Time for completion → <strong>Special Conditions of Contract</strong></li></ul><div class="tip">½ mark each = 4 marks. This question appears almost every year. Memorise the Tender Document structure.</div>'},
+      {type:'define',marks:4,exam:'Core',q:'What are the five elements required to form a valid contract? Briefly explain each.',a:'<ul><li><strong>Offer</strong> – One party makes a clear offer (e.g. Tenderer\'s submission)</li><li><strong>Acceptance</strong> – The other party accepts unconditionally (e.g. Acceptance Letter)</li><li><strong>Consideration</strong> – Something of value exchanged (payment for construction work)</li><li><strong>Intention</strong> – Both parties intend to create legal relations (shown by signing)</li><li><strong>Certainty</strong> – Clear obligations for both parties are set out in the contract documents</li></ul>'},
+      {type:'explain',marks:4,exam:'Core',q:'What is a Measure and Value contract and how does it differ from a Lump Sum contract?',a:'<ul><li><strong>Measure and Value:</strong> The contractor is paid based on the <em>actual quantities</em> of work completed, measured on site, multiplied by the schedule unit rates. If more work is done (e.g. extra soil to cut), more is paid.</li><li><strong>Lump Sum:</strong> The contractor is paid a <em>fixed total price</em> for the scope of work regardless of actual quantities, unless there is a variation.</li></ul><div class="tip">Key exam scenario: in S2-2025, Schedule showed 7,500m³ but 8,450m³ was actually done → paid for 8,450m³ at $12/m³ = $101,400 because it was Measure and Value.</div>'},
+    ]
+  },
+  {
+    id:'conditions', num:'EM14', title:'Conditions of Contract',
+    concepts:['General Conditions = NZS 3910:2003 (standard)','Special Conditions = contract-specific (modify general)','Liquidated Damages (LD) = $X per day for late completion','Retention = money held back until work complete','Defects Liability Period (DLP) = time to fix defects after Practical Completion','Due Date for Completion calculated from site handover'],
+    questions:[
+      {type:'apply',marks:4,exam:'S2-2025 Q4b',q:'Site handed over on Monday 2 February 2026. The Special Conditions state: Completion period = 40 days, Liquidated Damages = $200/day. (i) When must work be complete? (ii) Practical Completion is certified 7 days late — what happens?',a:'<span class="formula">(i) Start: Monday 2 February 2026\nAdd 40 days (calendar days):\n= Tuesday 7 April 2026\n\n(i) Works must be complete by 7 April 2026</span><br><strong>(ii)</strong> Liquidated damages of <strong>$1,400</strong> may be applied (7 days × $200/day).<div class="tip">1 mark for correct date + 1 mark for LD calculation. Count calendar days not working days! 40 days = Mon 2 Feb → Tue 7 April.</div>'},
+      {type:'define',marks:3,exam:'Core',q:'What is the Defects Liability Period (DLP) and what happens at the end of it?',a:'The DLP is a <strong>period after Practical Completion</strong> during which the Contractor must return to repair any defects in the works. At the end of the DLP:<ul><li>Engineer inspects the works</li><li>If all defects are repaired, a <strong>Defects Liability Certificate</strong> is issued</li><li>The remaining <strong>retention</strong> (held back portion) is released to the Contractor</li><li>The contract is formally complete</li></ul>'},
+      {type:'apply',marks:4,exam:'S2-2025 Q4d',q:'During earthworks you find large buried boulders not shown in geotechnical investigations (which said just clay). What must you do? Separately: The fill areas require 8,450 m³ but the Schedule shows only 7,500 m³ at $12/m³. How much are you paid? Why?',a:'<strong>Boulders:</strong> Submit a <strong>variation claim</strong> for extra payment for excavating in rock — this is changed conditions not anticipated in the contract.<br><br><strong>Extra fill:</strong> You are paid for <strong>8,450 m³ × $12/m³ = $101,400</strong>. Because this is a <strong>Measure and Value contract</strong>, you are paid for the actual quantities done, not just the scheduled amount.<div class="tip">1 mark for "submit variation" + 1 mark for amount + 1 mark for "Measure and Value" reason.</div>'},
+    ]
+  },
+  {
+    id:'contractadmin', num:'EM15', title:'Contract Administration',
+    concepts:['Contract period: Setup → Construction → Practical Completion → DLP → Contract Complete','Site diary = daily record (weather, resources, work done, communications)','Progress Claims (Clause 12) – Contractor submits, Independent Certifier certifies, Client pays','Variations = changes to scope','Progress meetings – regular site meetings','Bonds and Insurances set up before construction starts'],
+    questions:[
+      {type:'list',marks:4,exam:'S2-2025 Q4c',q:'You are keeping a site diary. List four items recorded each day.',a:'Any four of:<ul><li>Weather conditions</li><li>Site conditions</li><li>Work being undertaken</li><li>Completed work (quantities achieved)</li><li>Resources on site (plant, labour numbers)</li><li>Communications with other parties</li><li>Photos of work progress</li><li>Visitors/inspections</li></ul><div class="tip">1 mark each. The site diary is a legal document — it can be used in dispute resolution.</div>'},
+      {type:'explain',marks:4,exam:'S2-2025 Q3d',q:'NZS 3910 Clause 12.1.1 states: "The Contractor may submit payment claims under the Contract. Payment Claims shall be served on the Independent Certifier as agent of the Principal, with a copy to each of the Principal and the Contract Administrator." What rights and obligations are covered?',a:'<ul><li><strong>Right:</strong> The Contractor has the right to <em>submit payment claims</em> under the contract</li><li><strong>Obligation:</strong> The Contractor must serve the claim on the <em>Independent Certifier</em> (as agent of Principal)</li><li><strong>Obligation:</strong> The Contractor must provide a <em>copy to the Principal</em></li><li><strong>Obligation:</strong> The Contractor must provide a <em>copy to the Contract Administrator</em></li></ul><div class="tip">1 mark per underlined item. The question is about rights AND obligations — answer both.</div>'},
+      {type:'list',marks:4,exam:'Core',q:'List four activities that happen during Contract Setup (after the Acceptance Letter is received, before construction begins).',a:'<ul><li><strong>Contract Documents</strong> – prepared and signed by both parties</li><li><strong>Contract File</strong> – record of all contract business established</li><li><strong>Bonds</strong> – Contractor provides performance bond</li><li><strong>Insurances</strong> – confirmed in place (contractor, employer liability, public liability)</li><li><strong>Programme</strong> – Contractor submits construction programme (usually within 2 weeks)</li><li><strong>Contract Setup Meeting</strong> – lines of communication and admin process established</li><li><strong>Site Handover</strong> – physical site handed to Contractor</li></ul>'},
+    ]
+  },
+  {
+    id:'specs', num:'EM16', title:'Specifications and Drawings',
+    concepts:['Specification = written description of quality and standards for materials and workmanship','Drawings = graphical detail of what is to be built','Spec describes OUTCOMES (not how to achieve them unless necessary)','P&G section = Preliminary and General (project-specific admin requirements)','Drawings show topography, dimensions, layout, detail'],
+    questions:[
+      {type:'define',marks:3,exam:'Core',q:'What is a Specification and what does it contain?',a:'A specification is a <strong>written technical description of the criteria and standards for the work</strong>, complementary to (and not conflicting with) the Drawings. It contains:<ul><li>Description of <strong>materials</strong> required (character and quality)</li><li>Standards for <strong>workmanship</strong></li><li>References to <strong>New Zealand Standards</strong> (NZS) applicable</li><li><strong>Testing and acceptance criteria</strong></li><li>The <strong>scope of the Contract Works</strong> (usually in P&G section)</li></ul>Note: should describe <em>outcomes required</em>, not how to achieve them.'},
+      {type:'list',marks:2,exam:'Core',q:'What information do engineering drawings typically show?',a:'<ul><li>Topography of the site</li><li>Location and layout of works</li><li>Dimensions and levels</li><li>Materials and cross-sections</li><li>Details of specific construction elements</li><li>North point, scales, title block</li></ul><div class="tip">Drawings and Specifications must AGREE — they cannot conflict. If they do, the contract conditions determine which takes precedence.</div>'},
+    ]
+  },
+  {
+    id:'schedule', num:'EM17', title:'Schedule of Prices',
+    concepts:['Schedule = list of items with quantities, descriptions, and unit rates','Tenderer inserts unit rates to calculate item amounts','Tender Sum = sum of all item amounts','Measure and Value: paid on actual quantities × schedule rate','Basis of Payments / Methods of Measurement define how items are measured','NZS 4224 – standard measurement of civil engineering quantities'],
+    questions:[
+      {type:'define',marks:3,exam:'Core',q:'What is a Schedule of Prices / Schedule of Quantities and what is its purpose?',a:'A <strong>Schedule of Quantities (or Schedule of Prices)</strong> is a list of items providing the <strong>quantities and brief descriptions</strong> of the work in the contract. Its purposes are:<ul><li>Forms the <strong>basis for tendering</strong> – tenderers insert unit rates to get their Tender Sum</li><li>Defines the <strong>scope of work financially</strong></li><li>Forms the <strong>basis for progress payments</strong> during construction</li><li>Used to value <strong>variations</strong> to the contract</li></ul>'},
+      {type:'explain',marks:4,exam:'Core',q:'What is the process for a Contractor to develop unit rates for a tender submission?',a:'<ul><li><strong>1. Estimate Direct Costs</strong> – calculate Labour (charge-out rate × performance rate), Plant costs, Materials (supplier quotes), Subcontractor quotes</li><li><strong>2. Add Indirect Costs / Margin</strong> – Onsite Overheads + Offsite Overheads</li><li><strong>3. Add Profit</strong></li><li><strong>4. Enter unit rates into the Schedule</strong> – Quantity × Unit Rate = Item Amount</li><li><strong>5. Sum all Item Amounts</strong> = Tender Sum</li></ul><div class="tip">Remember: Unit Rate = Direct Costs + Indirect Costs + Profit (per unit). Performance Rate comes from previous experience, measurement or industry figures (e.g. Rawlinsons).</div>'},
+    ]
+  },
+  {
+    id:'risk', num:'EM18', title:'Risk Management',
+    concepts:['Risk = Effect of Uncertainty on Objectives (AS/NZS 31000)','Threats (negative risk) vs Opportunities (positive risk)','Risk Management: Identify → Assess → Treat → Monitor','Qualitative vs Quantitative risk assessment','Mitigation strategies: Avoid, Reduce, Transfer, Accept'],
+    questions:[
+      {type:'define',marks:2,exam:'Core',q:'Define "risk" using the AS/NZS 31000:2009 definition. What is the difference between a "threat" and an "opportunity"?',a:'<strong>Risk = "Effect of uncertainty on objectives"</strong> (AS/NZS 31000:2009).<ul><li><strong>Threat (negative risk):</strong> An uncertain event that, if it occurs, has a negative effect on project objectives (e.g. bad weather, material cost increase)</li><li><strong>Opportunity (positive risk):</strong> An uncertain event that, if it occurs, has a positive effect on objectives (e.g. finding better soil conditions than expected → cheaper earthworks)</li></ul>'},
+      {type:'list',marks:4,exam:'Core',q:'List four engineering project uncertainties that could be risks on a construction project.',a:'Examples from lecture notes:<ul><li><strong>Environment:</strong> Weather, flooding, earthquakes</li><li><strong>Ground conditions:</strong> Soils, groundwater, unexpected services</li><li><strong>Project parties:</strong> Contractor capacity, supplier delays, client decisions</li><li><strong>External:</strong> Resource consents, community opposition, political changes</li><li><strong>Design:</strong> Errors in drawings/spec, design changes mid-construction</li></ul>'},
+      {type:'apply',marks:4,exam:'Scenario',q:'You are constructing a pipeline. Identify two risks and for each: (a) describe the risk, (b) assess its likelihood and impact, and (c) describe how you would treat it.',a:'<strong>Risk 1: Underground utilities not shown on plans</strong><ul><li>Likelihood: Medium; Impact: High (delays, cost, safety)</li><li>Treatment: Undertake services search (locate & mark up), use potholing before excavation</li></ul><strong>Risk 2: Poor weather delays excavation works</strong><ul><li>Likelihood: High in winter; Impact: Medium</li><li>Treatment: Build contingency days into programme, order materials early, work extended hours when weather permits</li></ul>'},
+    ]
+  },
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let state = {
+  topicStatus: {},   // topicId -> {gotIt: N, total: N}
+  qStatus: {},       // topicId-qIdx -> 'got' | 'work' | null
+};
+try { const s = localStorage.getItem('emPrep'); if(s) state = JSON.parse(s); } catch(e){}
+function saveState(){ try{ localStorage.setItem('emPrep', JSON.stringify(state)); }catch(e){} }
+
+// ─────────────────────────────────────────────
+// BUILD UI
+// ─────────────────────────────────────────────
+const topicList = document.getElementById('topicList');
+const mainContent = document.getElementById('mainContent');
+const homeGrid = document.getElementById('homeGrid');
+
+TOPICS.forEach((topic, ti) => {
+  // Sidebar button
+  const li = document.createElement('li');
+  li.innerHTML = `<button class="topic-btn" id="sb-${topic.id}" onclick="showPanel('${topic.id}')">
+    <span class="topic-num">${topic.num}</span>${topic.title}
+    <span class="topic-check" id="check-${topic.id}"></span>
+  </button>`;
+  topicList.appendChild(li);
+
+  // Home card
+  const hc = document.createElement('div');
+  hc.className = 'home-card';
+  hc.id = `hc-${topic.id}`;
+  hc.onclick = () => showPanel(topic.id);
+  hc.innerHTML = `<div class="home-card-num">${topic.num}</div>
+    <div class="home-card-title">${topic.title}</div>
+    <div class="home-card-q">${topic.questions.length} questions</div>
+    <div class="home-card-done">✓</div>`;
+  homeGrid.appendChild(hc);
+
+  // Topic panel
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  panel.id = `panel-${topic.id}`;
+
+  let questionsHTML = '';
+  topic.questions.forEach((q, qi) => {
+    const key = `${topic.id}-${qi}`;
+    const st = state.qStatus[key];
+    questionsHTML += `
+      <div class="q-card" id="qcard-${key}">
+        <div class="q-header" onclick="toggleQ('${key}')">
+          <div style="flex:1">
+            <div class="q-meta">
+              <span class="q-marks">${q.marks} mark${q.marks>1?'s':''}</span>
+              <span class="q-exam-tag">${q.exam}</span>
+              <span class="q-type-tag">${q.type}</span>
+            </div>
+            <div class="q-text">${q.q}</div>
+          </div>
+          <span class="q-chevron">▶</span>
+        </div>
+        <div class="q-answer">
+          <div class="q-answer-inner">
+            <div class="answer-label">✓ Mark-Scheme Answer</div>
+            <div class="answer-text">${q.a}</div>
+            <div class="mark-row">
+              <button class="mark-btn${st==='got'?' got-it':''}" id="got-${key}" onclick="markQ('${key}','got')">✓ Got it</button>
+              <button class="mark-btn${st==='work'?' need-work':''}" id="work-${key}" onclick="markQ('${key}','work')">✗ Need more work</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  panel.innerHTML = `
+    <div class="topic-header">
+      <div class="topic-tag">${topic.num}</div>
+      <div class="topic-title">${topic.title}</div>
+    </div>
+    <div class="content-area">
+      <div class="key-concepts section-gap">
+        <h3>Key Concepts to Know</h3>
+        <div class="concept-grid">${topic.concepts.map(c=>`<div class="concept-pill"><span class="dot">●</span>${c}</div>`).join('')}</div>
+      </div>
+      <div class="q-section-title">Past-Exam Style Questions</div>
+      ${questionsHTML}
+      ${topic.id==='cost' ? buildRetentionCalc() : ''}
+      ${topic.id==='time' ? buildDateCalc() : ''}
+    </div>`;
+  mainContent.appendChild(panel);
+});
+
+function buildRetentionCalc(){
+  return `<div class="calc-box">
+    <h3>🔢 Retention Calculator</h3>
+    <div class="calc-grid">
+      <div class="calc-field"><label>Tender Price ($)</label><input type="number" id="rc-tender" value="2450000" oninput="calcRetention()"></div>
+      <div class="calc-field"><label>Variation Orders ($)</label><input type="number" id="rc-variation" value="320000" oninput="calcRetention()"></div>
+      <div class="calc-field"><label>DL Retention % (of total)</label><input type="number" id="rc-dlpct" value="40" oninput="calcRetention()"></div>
+    </div>
+    <div class="calc-result show" id="rc-result"></div>
+  </div>`;
+}
+
+function buildDateCalc(){
+  return `<div class="calc-box">
+    <h3>📅 Completion Date Calculator</h3>
+    <div class="calc-grid">
+      <div class="calc-field"><label>Site Handover Date</label><input type="date" id="dc-start" value="2026-02-02" oninput="calcDate()"></div>
+      <div class="calc-field"><label>Calendar Days for Completion</label><input type="number" id="dc-days" value="40" oninput="calcDate()"></div>
+      <div class="calc-field"><label>Liquidated Damages ($/day)</label><input type="number" id="dc-ld" value="200" oninput="calcDate()"></div>
+      <div class="calc-field"><label>Days Late</label><input type="number" id="dc-late" value="7" oninput="calcDate()"></div>
+    </div>
+    <div class="calc-result show" id="dc-result"></div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// LOGIC
+// ─────────────────────────────────────────────
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`panel-${id}`).classList.add('active');
+  const sb = document.getElementById(`sb-${id}`);
+  if(sb) sb.classList.add('active');
+  else document.querySelector('.topic-btn').classList.add('active');
+  mainContent.scrollTop = 0;
+  if(id==='cost'){ setTimeout(calcRetention,100); }
+  if(id==='time'){ setTimeout(calcDate,100); }
+}
+
+function toggleQ(key){
+  const card = document.getElementById(`qcard-${key}`);
+  card.classList.toggle('open');
+}
+
+function markQ(key, status){
+  state.qStatus[key] = state.qStatus[key]===status ? null : status;
+  saveState();
+  const gotBtn = document.getElementById(`got-${key}`);
+  const workBtn = document.getElementById(`work-${key}`);
+  gotBtn.classList.toggle('got-it', state.qStatus[key]==='got');
+  workBtn.classList.toggle('need-work', state.qStatus[key]==='work');
+  updateProgress();
+}
+
+function updateProgress(){
+  let totalQ = 0, gotQ = 0;
+  TOPICS.forEach(topic => {
+    let tGot = 0;
+    topic.questions.forEach((_,qi) => {
+      totalQ++;
+      const key = `${topic.id}-${qi}`;
+      if(state.qStatus[key]==='got'){ gotQ++; tGot++; }
+    });
+    const isDone = tGot === topic.questions.length;
+    const sbBtn = document.getElementById(`sb-${topic.id}`);
+    const checkEl = document.getElementById(`check-${topic.id}`);
+    const hCard = document.getElementById(`hc-${topic.id}`);
+    if(isDone){
+      if(sbBtn) sbBtn.classList.add('done');
+      if(checkEl) checkEl.textContent = '✓';
+      if(hCard) hCard.classList.add('done');
+    } else {
+      if(sbBtn) sbBtn.classList.remove('done');
+      if(checkEl) checkEl.textContent = '';
+      if(hCard) hCard.classList.remove('done');
+    }
+  });
+  const pct = totalQ ? Math.round(gotQ/totalQ*100) : 0;
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progText').textContent = pct+'%';
+  document.getElementById('globalScore').textContent = `${gotQ} / ${totalQ}`;
+}
+
+function calcRetention(){
+  const tender = parseFloat(document.getElementById('rc-tender')?.value)||0;
+  const variation = parseFloat(document.getElementById('rc-variation')?.value)||0;
+  const dlPct = parseFloat(document.getElementById('rc-dlpct')?.value)||40;
+  const total = tender + variation;
+  const r1 = Math.min(total, 200000)*0.10;
+  const r2 = Math.min(Math.max(total-200000,0),800000)*0.05;
+  const r3 = Math.max(total-1000000,0)*0.02;
+  const totalR = r1+r2+r3;
+  const dlR = totalR*(dlPct/100);
+  const el = document.getElementById('rc-result');
+  if(!el) return;
+  el.innerHTML = `Total Contract Value = $${tender.toLocaleString()} + $${variation.toLocaleString()} = $${total.toLocaleString()}\n\n10% × $${Math.min(total,200000).toLocaleString()} = $${r1.toLocaleString()}\n5% × $${Math.min(Math.max(total-200000,0),800000).toLocaleString()} = $${r2.toLocaleString()}\n2% × $${Math.max(total-1000000,0).toLocaleString()} = $${r3.toLocaleString()}\n─────────────────────────────\nTotal Retention = $${totalR.toLocaleString()}\n\nReleased at DL Certificate (${dlPct}%) = $${dlR.toLocaleString('en-NZ',{maximumFractionDigits:2})}`;
+  el.classList.add('show');
+}
+
+function calcDate(){
+  const startVal = document.getElementById('dc-start')?.value;
+  const days = parseInt(document.getElementById('dc-days')?.value)||40;
+  const ld = parseFloat(document.getElementById('dc-ld')?.value)||200;
+  const late = parseInt(document.getElementById('dc-late')?.value)||0;
+  const el = document.getElementById('dc-result');
+  if(!el || !startVal) return;
+  const start = new Date(startVal + 'T12:00:00');
+  const due = new Date(start.getTime() + days*24*60*60*1000);
+  const options = {weekday:'long',year:'numeric',month:'long',day:'numeric'};
+  const ldTotal = late*ld;
+  el.innerHTML = `Site Handover: ${start.toLocaleDateString('en-NZ',options)}\nCompletion Period: ${days} calendar days\n─────────────────────────────\n✓ Due Date for Completion: ${due.toLocaleDateString('en-NZ',options)}\n\nIf ${late} day(s) late:\nLD = ${late} × $${ld.toLocaleString()} = $${ldTotal.toLocaleString()}`;
+  el.classList.add('show');
+}
+
+// Initial state render
+updateProgress();
+calcRetention();
+calcDate();
+</script>
+</body>
+</html>
